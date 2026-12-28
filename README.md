@@ -17,7 +17,7 @@ key).
 ## Install
 
 ```bash
-codium --install-extension uml-flake-vscode-0.1.0.vsix
+codium --install-extension uml-flake-vscode-0.2.0.vsix
 # or: VS Code: Extensions view -> ... -> Install from VSIX
 ```
 
@@ -26,10 +26,12 @@ codium --install-extension uml-flake-vscode-0.1.0.vsix
 1. Right-click a project folder in the Explorer (or run
    `UML: Generate UML Class Diagram` from the command palette and pick a
    folder).
-2. Diagrams land in the parent directory of the project, or in
-   `uml.outputDirectory` if configured.
-3. The **UML Diagram** output channel shows the exact command and all tool
-   output.
+2. Choose where to save: sensible defaults (project parent, workspace
+   folder, recently used), **Type a path…** for keyboard entry with
+   validation, or **Browse…** for the native file explorer. The pick list is
+   skipped if `uml.outputDirectory` is set.
+3. Success notification with **Open Diagram**; the **UML Diagram** output
+   channel shows the exact command and all tool output.
 
 ## How updating works
 

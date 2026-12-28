@@ -2,7 +2,7 @@
   "name": "uml-flake-vscode",
   "displayName": "UML Class Diagram (nix)",
   "description": "Right-click a project folder to generate a UML class diagram from C++ sources via the uml nix package.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "carlw36",
   "license": "MIT",
   "repository": {

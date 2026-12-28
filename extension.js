@@ -3,8 +3,10 @@
 const vscode = require('vscode');
 const cp = require('child_process');
 const path = require('path');
+const os = require('os');
 
 const PIN_KEY = 'uml.p…nRev';
+const RECENT_OUT_DIRS_KEY = 'uml.recentOutDirs';
 let channel;
 
 function log() {
@@ -36,6 +38,89 @@ function run(cmd) {
     child.on('close', (code) => resolve({ code, stdout, stderr }));
     child.on('error', (err) => resolve({ code: -1, stdout, stderr: stderr + String(err) }));
   });
+}
+
+function expandHome(p) {
+  if (p === '~') {
+    return os.homedir();
+  }
+  if (p.startsWith('~/')) {
+    return path.join(os.homedir(), p.slice(2));
+  }
+  return p;
+}
+
+// Keyboard path entry: absolute path, created by the tool if missing.
+async function typeOutputPath(initial) {
+  const val = await vscode.window.showInputBox({
+    title: 'Diagram output directory',
+    value: initial,
+    prompt: 'Absolute path — the directory is created if it does not exist',
+    validateInput: (v) => {
+      const t = v.trim();
+      if (!t) {
+        return 'Enter a path';
+      }
+      if (!expandHome(t).startsWith('/')) {
+        return 'Path must be absolute (start with / or ~)';
+      }
+      return undefined;
+    },
+  });
+  return val ? expandHome(val.trim()) : undefined;
+}
+
+// Native OS folder browser.
+async function browseOutputDir(initial) {
+  const picked = await vscode.window.showOpenDialog({
+    title: 'Choose diagram output folder',
+    canSelectFiles: false,
+    canSelectFolders: true,
+    canSelectMany: false,
+    defaultUri: vscode.Uri.file(initial),
+  });
+  return picked && picked.length ? picked[0].fsPath : undefined;
+}
+
+// Save-location menu: sensible defaults, keyboard entry, native browser.
+async function pickOutputDir(context, defaultDir) {
+  const ws = vscode.workspace.workspaceFolders;
+  const wsPath = ws && ws.length ? ws[0].uri.fsPath : undefined;
+  const recents = context.globalState.get(RECENT_OUT_DIRS_KEY) || [];
+
+  const items = [];
+  items.push({ label: `$(folder)  ${defaultDir}`, description: 'project parent (default)', dir: defaultDir });
+  if (wsPath && wsPath !== defaultDir) {
+    items.push({ label: `$(rootfolder)  ${wsPath}`, description: 'workspace folder', dir: wsPath });
+  }
+  for (const r of recents) {
+    if (r !== defaultDir && r !== wsPath) {
+      items.push({ label: `$(history)  ${r}`, description: 'recently used', dir: r });
+    }
+  }
+  items.push({ label: '$(keyboard)  Type a path…', description: 'keyboard input', dir: undefined, action: 'type' });
+  items.push({ label: '$(search)  Browse…', description: 'open file explorer', dir: undefined, action: 'browse' });
+
+  const sel = await vscode.window.showQuickPick(items, {
+    title: 'Where should the diagram be saved?',
+    placeHolder: defaultDir,
+  });
+  if (!sel) {
+    return undefined; // cancelled
+  }
+  if (sel.action === 'type') {
+    return typeOutputPath(defaultDir);
+  }
+  if (sel.action === 'browse') {
+    return browseOutputDir(defaultDir);
+  }
+  return sel.dir;
+}
+
+async function rememberOutDir(context, dir) {
+  let recents = context.globalState.get(RECENT_OUT_DIRS_KEY) || [];
+  recents = [dir, ...recents.filter((r) => r !== dir)].slice(0, 5);
+  await context.globalState.update(RECENT_OUT_DIRS_KEY, recents);
 }
 
 function config() {
@@ -107,7 +192,16 @@ async function generateDiagram(context, uri) {
     return;
   }
   const { repoUrl, outputDirectory } = config();
-  const outDir = (outputDirectory && outputDirectory.trim()) || path.dirname(dir);
+  const defaultDir = path.dirname(dir);
+  let outDir;
+  if (outputDirectory && outputDirectory.trim()) {
+    outDir = expandHome(outputDirectory.trim());
+  } else {
+    outDir = await pickOutputDir(context, defaultDir);
+    if (!outDir) {
+      return; // cancelled
+    }
+  }
   const png = path.join(outDir, `${path.basename(dir)}.uml.png`);
 
   const cmd = `nix run ${shq(flakeRef(repoUrl, pinned.rev))} -- ${shq(dir)} ${shq(outDir)}`;
@@ -121,6 +215,7 @@ async function generateDiagram(context, uri) {
   );
 
   if (res.code === 0) {
+    rememberOutDir(context, outDir);
     const choice = await vscode.window.showInformationMessage(
       `Diagram written: ${png}`,
       'Open Diagram'

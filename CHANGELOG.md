@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Republish: version 1.0.0 was registered on Open VSX before the publisher
+  agreement was signed and left inactive. Content unchanged.
+
 ## 1.0.0
 
 - Parse C++ sources and render UML class diagrams fully offline (bundled

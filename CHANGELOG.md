@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Fix: `Assignment to constant variable` error after writing the files
+  (reassignment of a `const`; files were written, the success path was not).
+- Added `npm test`: runs the real extension command against a stubbed
+  vscode API (the test that should have shipped with 1.1.0).
+
 ## 1.1.0
 
 - Also output `<project>.uml.png` (2x raster; `@resvg/resvg-wasm`, bundled

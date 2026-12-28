@@ -194,7 +194,7 @@ async function generateDiagram(context, uri) {
         } catch (e) {
           log().appendLine(`  PNG skipped: ${e && e.message ? e.message : e}`);
         }
-        result = { openPath: pngOk ? pngPath : svgPath };
+        result.openPath = pngOk ? pngPath : svgPath;
       }
     );
   } catch (e) {

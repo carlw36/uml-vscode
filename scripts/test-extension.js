@@ -71,6 +71,8 @@ ext.activate(context);
     messages.info.some((m) => String(m).startsWith('Diagram written:')),
     `no success notification; info=${messages.info.join(' | ')}`
   );
+  const writtenSvg = fs.readFileSync(path.join(OUT, base + '.uml.svg'), 'utf8');
+  assert(/<rect[^>]*fill="white"/.test(writtenSvg), 'written SVG has no white background rect');
   console.log('extension command end-to-end: PASS');
   console.log('notification:', messages.info.join(' | '));
 })().catch((e) => {

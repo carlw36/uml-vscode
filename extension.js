@@ -176,10 +176,12 @@ async function generateDiagram(context, uri) {
 
         progress.report({ message: 'rendering diagram' });
         const render = await getRenderer();
-        const svg = await render(puml.split('\n'));
-        if (/Syntax Error/.test(svg)) {
+        const rawSvg = await render(puml.split('\n'));
+        if (/Syntax Error/.test(rawSvg)) {
           throw new Error('PlantUML reported a syntax error; see the .uml.puml source file.');
         }
+        const { withWhiteBackground } = require('./src/png');
+        const svg = withWhiteBackground(rawSvg);
         await fsp.writeFile(svgPath, svg);
         log().appendLine(`  wrote ${svgPath}`);
 

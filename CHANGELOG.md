@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Fix: SVG and PNG rendered on a transparent canvas (invisible on
+  dark viewers). Both files now carry an explicit white background.
+  Asserted by `npm test` and verified by visual inspection.
+
 ## 1.1.1
 
 - Fix: `Assignment to constant variable` error after writing the files

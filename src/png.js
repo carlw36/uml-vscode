@@ -11,6 +11,17 @@ const path = require('path');
 
 const FONT_STYLES = ['Regular', 'Bold', 'Italic'];
 
+// The engine renders on a transparent canvas; on dark viewers and image
+// hosts the (dark) text becomes invisible. Insert an explicit white
+// background rect right after the <svg> root element.
+function withWhiteBackground(svg) {
+  if (/<rect[^>]*fill="white"/.test(svg)) {
+    return svg;
+  }
+  return svg.replace(/<svg\b[^>]*>/, (root) =>
+    `${root}<rect x="0" y="0" width="100%" height="100%" fill="white" stroke="none"/>`);
+}
+
 let initPromise;
 
 function getPngConverter() {
@@ -47,4 +58,4 @@ function getPngConverter() {
   return initPromise;
 }
 
-module.exports = { getPngConverter };
+module.exports = { getPngConverter, withWhiteBackground };

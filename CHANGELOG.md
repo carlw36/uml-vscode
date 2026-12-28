@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+- Parse C++ sources and render UML class diagrams fully offline (bundled
+  parser and `@plantuml/core` engine; no Nix, Java, or network).
+- Right-click a folder in the Explorer, or run
+  `UML: Generate UML Class Diagram` from the command palette.
+- Save-location picker with defaults, recently used directories, keyboard
+  path entry, and native file browser.
+- Outputs `<project>.uml.puml` (PlantUML source) and `<project>.uml.svg`.

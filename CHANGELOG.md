@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Also output `<project>.uml.png` (2x raster; `@resvg/resvg-wasm`, bundled
+  Liberation Sans fonts, no native modules).
+- Layout now uses the real Graphviz engine (`viz-global.js`, shipped with
+  `@plantuml/core`) instead of the Smetana fallback, fixing clipped text
+  and undersized class boxes.
+
 ## 1.0.2
 
 - Fix: rendering failed under extension hosts whose Node defines

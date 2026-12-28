@@ -10,7 +10,8 @@ official engine compiled to JavaScript) are bundled in the extension.
 For a folder `myproj` it writes:
 
 - `myproj.uml.puml` — the PlantUML source (editable, diffable, re-renderable)
-- `myproj.uml.svg` — the rendered diagram
+- `myproj.uml.svg` — the rendered diagram, vector
+- `myproj.uml.png` — the same diagram rasterized at 2x
 
 The diagram includes:
 
@@ -67,5 +68,5 @@ npx @vscode/vsce package                              # produces the .vsix
 - Parses C++ with a purpose-built parser (no compiler frontend), so heavily
   macro-generated code can confuse it. The `.uml.puml` source is always
   written, so wrong output is easy to diagnose.
-- Output is SVG (the embedded engine's format). Convert with any browser or
-  `rsvg-convert` if PNG is needed.
+- PNG text is set in the bundled Liberation Sans (metric-compatible with
+  Arial); the SVG inherits the system font of whatever views it.

@@ -149,6 +149,8 @@ async function generateDiagram(context, uri) {
   const base = path.basename(dir);
   const pumlPath = path.join(outDir, `${base}.uml.puml`);
   const svgPath = path.join(outDir, `${base}.uml.svg`);
+  const pngPath = path.join(outDir, `${base}.uml.png`);
+  const result = {};
 
   try {
     await vscode.window.withProgress(
@@ -179,8 +181,20 @@ async function generateDiagram(context, uri) {
           throw new Error('PlantUML reported a syntax error; see the .uml.puml source file.');
         }
         await fsp.writeFile(svgPath, svg);
-        log().appendLine(`  wrote ${pumlPath}`);
         log().appendLine(`  wrote ${svgPath}`);
+
+        progress.report({ message: 'writing PNG' });
+        let pngOk = false;
+        try {
+          const { getPngConverter } = require('./src/png');
+          const svgToPng = await getPngConverter();
+          await fsp.writeFile(pngPath, svgToPng(svg));
+          pngOk = true;
+          log().appendLine(`  wrote ${pngPath}`);
+        } catch (e) {
+          log().appendLine(`  PNG skipped: ${e && e.message ? e.message : e}`);
+        }
+        result = { openPath: pngOk ? pngPath : svgPath };
       }
     );
   } catch (e) {
@@ -192,12 +206,13 @@ async function generateDiagram(context, uri) {
   }
 
   rememberOutDir(context, outDir);
+  const openPath = result.openPath || svgPath;
   const choice = await vscode.window.showInformationMessage(
-    `Diagram written: ${svgPath}`,
+    `Diagram written: ${openPath}`,
     'Open Diagram'
   );
   if (choice === 'Open Diagram') {
-    const fileUri = vscode.Uri.file(svgPath);
+    const fileUri = vscode.Uri.file(openPath);
     try {
       await vscode.commands.executeCommand('vscode.openWith', fileUri, 'imagePreview.previewEditor');
     } catch {

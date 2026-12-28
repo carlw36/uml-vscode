@@ -1,25 +1,32 @@
-# uml-vscode
+# UML Class Diagram for C++
 
-VSCodium / VS Code extension: right-click a project folder in the Explorer,
-pick **Generate UML Class Diagram**, and get `<project>.uml.puml` plus
-`<project>.uml.png` — classes, visibility, inheritance, aggregation with
-multiplicities, namespaces, and an embedded symbol legend.
+Right-click any project folder in the Explorer and get a UML class diagram
+generated from the actual C++ sources. No Nix, no Java, no external servers:
+the C++ parser and the PlantUML rendering engine (`@plantuml/core`, the
+official engine compiled to JavaScript) are bundled in the extension.
 
-The diagram generator is the [uml-flake](https://github.com/carlw36/uml-flake)
-Nix package (hpp2plantuml + PlantUML + Graphviz, no Java or pip needed). The
-extension does not bundle it; it runs it through Nix, pinned to an exact
-commit.
+## What it produces
 
-Requirements: Nix with flakes enabled, git with GitHub access to the private
-tool repository (GitHub CLI `gh auth login`, a credential store, or an SSH
-key).
+For a folder `myproj` it writes:
 
-## Install
+- `myproj.uml.puml` — the PlantUML source (editable, diffable, re-renderable)
+- `myproj.uml.svg` — the rendered diagram
 
-```bash
-codium --install-extension uml-flake-vscode-0.2.0.vsix
-# or: VS Code: Extensions view -> ... -> Install from VSIX
-```
+The diagram includes:
+
+- classes and structs with members and visibility (`+`, `-`, `#`)
+- abstract classes (pure virtual methods) shown as `abstract`
+- `{static}`, `{query}` (const) and return types on methods
+- inheritance arrows, resolved across namespaces
+- aggregation arrows with multiplicity (`Engine "3" o-- Sprite`) when a class
+  holds members of another class (direct, by pointer, or through `unique_ptr`
+  / `shared_ptr` / `typedef` aliases)
+- namespace boxes
+- an embedded legend
+
+Scanned files: `.h`, `.hpp`, `.hh`, `.cpp`, `.cc`, `.cxx`, anywhere in the
+folder tree; `build`, `_build`, `.git`, `node_modules`, `examples`,
+`third_party` and `vendor` directories are skipped.
 
 ## Use
 
@@ -31,34 +38,34 @@ codium --install-extension uml-flake-vscode-0.2.0.vsix
    validation, or **Browse…** for the native file explorer. The pick list is
    skipped if `uml.outputDirectory` is set.
 3. Success notification with **Open Diagram**; the **UML Diagram** output
-   channel shows the exact command and all tool output.
+   channel lists every file that was parsed and both files written.
 
-## How updating works
+The first generation loads the rendering engine (a few seconds); later runs
+are fast.
 
-The extension pins the diagram tool to a commit SHA the first time it runs
-and never moves that pin on its own: every diagram is reproducible and works
-offline from the Nix store once built.
+## Install
 
+From the VSIX:
+
+```sh
+codium --install-extension uml-cpp-class-diagram-1.0.0.vsix   # VSCodium
+code --install-extension uml-cpp-class-diagram-1.0.0.vsix     # VS Code
 ```
-UML: Update Diagram Tool (verified, safe)
+
+Or Extensions view → `...` → **Install from VSIX…**
+
+## Build from source
+
+```sh
+npm install
+node scripts/test-local.js /path/to/a/cpp/project   # parse + render smoke test
+npx @vscode/vsce package                              # produces the .vsix
 ```
 
-This command queries the tool repository's current head, asks for
-confirmation, **builds the new revision first**, and only moves the pin when
-the build succeeds. On any failure the previous pin stays active. If you set
-`uml.revision` explicitly, that value always wins and auto-updates are
-ignored.
+## Limitations
 
-## Settings
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `uml.repoUrl` | `git+https://github.com/carlw36/uml-flake` | Flake reference of the tool |
-| `uml.revision` | *(empty)* | Manual commit pin; empty = extension-managed |
-| `uml.outputDirectory` | *(empty)* | Output location; empty = parent of the project |
-
-## Development
-
-```bash
-npx @vscode/vsce package      # builds the .vsix
-```
+- Parses C++ with a purpose-built parser (no compiler frontend), so heavily
+  macro-generated code can confuse it. The `.uml.puml` source is always
+  written, so wrong output is easy to diagnose.
+- Output is SVG (the embedded engine's format). Convert with any browser or
+  `rsvg-convert` if PNG is needed.

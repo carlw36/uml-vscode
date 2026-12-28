@@ -1,13 +1,13 @@
 {
-  "name": "uml-flake-vscode",
-  "displayName": "UML Class Diagram (nix)",
-  "description": "Right-click a project folder to generate a UML class diagram from C++ sources via the uml nix package.",
-  "version": "0.2.0",
+  "name": "uml-cpp-class-diagram",
+  "displayName": "UML Class Diagram for C++",
+  "description": "Right-click a project folder to generate a UML class diagram from C++ sources. Fully offline: parser and PlantUML renderer are bundled.",
+  "version": "1.0.0",
   "publisher": "carlw36",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/carlw36/uml-vscode"
+    "url": "git+https://github.com/carlw36/uml-vscode.git"
   },
   "engines": {
     "vscode": "^1.75.0"
@@ -23,11 +23,6 @@
         "command": "uml.generateDiagram",
         "title": "Generate UML Class Diagram",
         "category": "UML"
-      },
-      {
-        "command": "uml.updateTool",
-        "title": "Update Diagram Tool (verified, safe)",
-        "category": "UML"
       }
     ],
     "menus": {
@@ -42,22 +37,32 @@
     "configuration": {
       "title": "UML Class Diagram",
       "properties": {
-        "uml.repoUrl": {
-          "type": "string",
-          "default": "git+https://github.com/carlw36/uml-flake",
-          "description": "Nix flake reference of the diagram tool."
-        },
-        "uml.revision": {
-          "type": "string",
-          "default": "",
-          "description": "Commit SHA to pin the tool to. Empty means the extension manages the pin itself (resolved on first use, moved only by 'UML: Update Diagram Tool')."
-        },
         "uml.outputDirectory": {
           "type": "string",
           "default": "",
-          "description": "Where diagrams are written. Empty means the parent directory of the project."
+          "description": "Where diagrams are written. Empty means the extension asks for a save location after you pick the project folder."
         }
       }
     }
+  },
+  "scripts": {
+    "test": "node scripts/test-local.js"
+  },
+  "keywords": [
+    "uml",
+    "class diagram",
+    "c++",
+    "plantuml",
+    "reverse engineering"
+  ],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/carlw36/uml-vscode/issues"
+  },
+  "homepage": "https://github.com/carlw36/uml-vscode#readme",
+  "dependencies": {
+    "@plantuml/core": "^1.2026.10",
+    "jsdom": "^29.1.1"
   }
 }

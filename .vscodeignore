@@ -1,3 +1,9 @@
 .git
 .gitignore
-node_modules
+.vscode
+scripts/
+out-test/
+test-render.svg
+*.vsix
+**/*.map
+**/tsconfig.json

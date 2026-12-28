@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Fix: rendering failed under extension hosts whose Node defines
+  `navigator` as a getter-only property (VSCodium 1.10x).
+
 ## 1.0.1
 
 - Republish: version 1.0.0 was registered on Open VSX before the publisher

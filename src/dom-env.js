@@ -13,12 +13,21 @@ function createDomEnv() {
   const win = dom.window;
   installCanvas(win);
   installSvg(win);
-  globalThis.window = win;
-  globalThis.document = win.document;
-  globalThis.navigator = win.navigator;
-  globalThis.self = win;
-  globalThis.location = win.location;
-  globalThis.XMLSerializer = win.XMLSerializer;
+  // Some runtimes (newer Node, used by the VS Code extension host) define
+  // globals like `navigator` as getter-only; plain assignment throws there.
+  const expose = (name, value) => {
+    Object.defineProperty(globalThis, name, {
+      value,
+      writable: true,
+      configurable: true,
+    });
+  };
+  expose('window', win);
+  expose('document', win.document);
+  expose('navigator', win.navigator);
+  expose('self', win);
+  expose('location', win.location);
+  expose('XMLSerializer', win.XMLSerializer);
   if (win.DOMParser && !globalThis.DOMParser) {
     globalThis.DOMParser = win.DOMParser;
   }
